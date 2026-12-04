@@ -159,7 +159,7 @@ public class CalculatorModel {
         state = InputState.READY;
     }
 
-    
+
     /** 全ての状態を初期動作に戻す（リセット） */
     public void clearAll() {
         currentInput.setLength(0);
