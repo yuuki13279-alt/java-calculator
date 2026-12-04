@@ -10,7 +10,7 @@ public class CalculatorModel {
     private BigDecimal leftOperand = null;
     private BigDecimal rightOperand = null;
     private StringBuilder currentInput = new StringBuilder();
-    private ErrorHandler eh = null;
+    private ErrorHandler eh = new ErrorHandler();
     private Operator pendingOp = null;
     private InputState state = InputState.READY;
     private static final int MAX_DIGITS = 8;
@@ -121,27 +121,37 @@ public class CalculatorModel {
 
     /** 演算子の入力 */
     public void inputOperator(Operator op) {
-        if(currentInput.length() == 0 && pendingOp != Operator.SUB) {
+        if(state == InputState.ERROR) {
             return;
-        }else if(pendingOp == null ) {
-
-            leftOperand = new BigDecimal(currentInput.toString());
-            pendingOp = op;
-            currentInput.setLength(0);
-            state = InputState.INPUT_OPERATOR;
-
-        }else if(pendingOp != null) {
-
-            leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
-
-            if(state == InputState.ERROR) {
-                return;
-            }
-
-            pendingOp = op;
-            currentInput.setLength(0);
-            state = InputState.INPUT_OPERATOR;
         }
+        if(currentInput.length() == 0) {
+            if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
+                currentInput.append('-');
+                state = InputState.INPUT_NUMBER;
+            }else if(state == InputState.INPUT_OPERATOR) {
+                pendingOp = op;
+            }
+            return;
+        }
+        if(pendingOp == null) {
+            if(state == InputState.INPUT_NUMBER) {
+                leftOperand = new BigDecimal(currentInput.toString());
+                currentInput.setLength(0);
+                pendingOp = op;
+                state = InputState.INPUT_OPERATOR;
+            }
+            return;
+        }else {
+                leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
+
+                if(state == InputState.ERROR) {
+                    return;
+                }
+
+                currentInput.setLength(0);
+                pendingOp = op;
+                state = InputState.INPUT_OPERATOR;
+            }
     }
 
     /** ＝：イコール の入力(計算結果) */
