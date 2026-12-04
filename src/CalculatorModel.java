@@ -121,11 +121,14 @@ public class CalculatorModel {
 
     /** 演算子の入力 */
     public void inputOperator(Operator op) {
-        if(state == InputState.ERROR) {
+        if(!canAcceptInput()) {
             return;
         }
         if(currentInput.length() == 0) {
-            if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
+            if(state == InputState.READY && leftOperand != null) {
+                pendingOp = op;
+                state = InputState.INPUT_NUMBER;
+            }else if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
                 currentInput.append('-');
                 state = InputState.INPUT_NUMBER;
             }else if(state == InputState.INPUT_OPERATOR) {
@@ -144,7 +147,7 @@ public class CalculatorModel {
         }else {
                 leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
 
-                if(state == InputState.ERROR) {
+                if(!canAcceptInput()) {
                     return;
                 }
 
@@ -162,6 +165,10 @@ public class CalculatorModel {
         }
 
         leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
+
+        if(!canAcceptInput()) {
+            return;
+        }
 
         currentInput.setLength(0);
         rightOperand = null;
