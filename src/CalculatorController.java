@@ -61,4 +61,13 @@ public class CalculatorController {
         model.clearAll();
         view.setDisplay(model.getDisplayText());
     }
+
+    /** 
+     * バックスペース入力時 
+     * 入力内容を1文字削除
+     */
+    public void onBackspace() {
+        model.backspace();
+        view.setDisplay(model.getDisplayText());
+    }
 }

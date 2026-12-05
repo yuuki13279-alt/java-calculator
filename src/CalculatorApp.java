@@ -1,4 +1,9 @@
 public class CalculatorApp {
+
+    /**
+     * 電卓アプリケーションのエントリーポイント
+     * @param args  コマンドライン引数
+     */
     public static void main(String[] args) {
         CalculatorModel model = new CalculatorModel();
         CalculatorFrame view = new CalculatorFrame();

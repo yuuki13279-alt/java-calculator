@@ -7,6 +7,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.BorderFactory;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 /**
  * 電卓のGUIを担当するクラス
@@ -58,6 +60,72 @@ public class CalculatorFrame extends JFrame {
         // 画面中央にパネルを配置
         add(keypadpanel, BorderLayout.CENTER);
 
+        // キー入力のリスナーを追加
+        addKeyListener(new KeyAdapter() {
+            @Override
+            // キーが押されたときの処理
+            public void keyPressed(KeyEvent e) {
+                char keyChar = e.getKeyChar();
+
+                // 入力されたキーに応じて、コントローラのメソッドを呼び出す
+                switch (keyChar) {
+                    case '0':
+                    case '1':
+                    case '2':
+                    case '3':
+                    case '4':
+                    case '5':
+                    case '6':
+                    case '7':
+                    case '8':
+                    case '9':
+                        controller.onDigit(keyChar);
+                        break;
+
+                    case '+':
+                        controller.onOperator(Operator.ADD);
+                        break;
+
+                    case '-':
+                        controller.onOperator(Operator.SUB);
+                        break;
+
+                    case '*':
+                        controller.onOperator(Operator.MUL);
+                        break;
+
+                    case '/':
+                        controller.onOperator(Operator.DIV);
+                        break;
+
+                    case '.':
+                        controller.onDot();
+                        break;
+
+                    case 'c':
+                    case 'C':
+                        controller.onClear();
+                        break;
+                }
+
+                int keyCode = e.getKeyCode();
+
+                // 特殊キーの処理
+                switch (keyCode) {
+                    case KeyEvent.VK_ENTER:
+                        controller.onEquals();
+                        break;
+
+                    case KeyEvent.VK_BACK_SPACE:
+                        controller.onBackspace();
+                        break;
+
+                    case KeyEvent.VK_ESCAPE:
+                        controller.onClear();
+                        break;
+                }
+            }
+        });
     }
 
     /** 
@@ -91,6 +159,9 @@ public class CalculatorFrame extends JFrame {
             didiButtons[i] = new JButton(buttonLabels[i]);
             keypadpanel.add(didiButtons[i]);
             didiButtons[i].setFont(new Font("Monospaced", Font.BOLD, 24));
+
+            // ボタンがフォーカスを受け取らないようにする
+            didiButtons[i].setFocusable(false);
 
             // ボタンがクリックされたときのアクションリスナーを設定
             didiButtons[i].addActionListener(e -> {

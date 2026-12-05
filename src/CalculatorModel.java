@@ -234,6 +234,35 @@ public class CalculatorModel {
     }
 
     /**
+     * バックスペースが入力されたとき
+     * 入力内容を1文字削除
+     */
+    public void backspace() {
+        // 電卓の入力状態がエラーの時
+        if(!canAcceptInput()) {
+            return;
+        }
+        // 入力途中の数値が空の場合
+        if(currentInput.length() == 0) {
+            return;
+        }
+        
+        // 入力途中の数値の最後の文字を削除
+        currentInput.setLength(currentInput.length() - 1);
+        // 入力途中の数値が空の場合
+        if(currentInput.length() == 0) {
+            // 演算子が入力されている場合
+            if(pendingOp != null) {
+                state = InputState.INPUT_OPERATOR;
+            }
+            // 演算子が入力されていない場合
+            else {
+                state = InputState.READY;
+            }
+        }
+    }
+
+    /**
      *  電卓の画面に表示する文字列を返すメソッド
      * @return  表示する文字列を返す
      */
