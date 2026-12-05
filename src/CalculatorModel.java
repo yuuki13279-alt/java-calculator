@@ -3,7 +3,6 @@ import java.math.BigDecimal;
 /**
  * 電卓の状態管理を行うクラス
  * 演算子での計算や入力データの種類などの管理を担う。
- * 
  */
 
 public class CalculatorModel {
@@ -15,12 +14,18 @@ public class CalculatorModel {
     private InputState state = InputState.READY;
     private static final int MAX_DIGITS = 8;
 
-    /** エラーじゃない場合の状態 */
+    /**
+     * 電卓の入力状態がエラー状態かどうかを返すメソッド
+     * @return  エラー状態かどうか
+     */
     private boolean canAcceptInput() {
         return state != InputState.ERROR;
     }
 
-    /** 桁数が8桁かどうか */
+    /**
+     * 電卓の入力状態が最大桁数に達しているかどうかを返すメソッド
+     * @return  最大桁数(8桁)に達しているかどうか
+     */
     private boolean isMaxDigit() {
         String digits = currentInput.toString()
                         .replace("-", "")
@@ -31,9 +36,18 @@ public class CalculatorModel {
         return false;
     }
 
+    /**
+     * 計算処理を行うメソッド
+     * 
+     * @param op 演算子
+     * @param left  左辺の値
+     * @param right 右辺の値
+     * @return  計算結果
+     */
     private BigDecimal apply(Operator op, BigDecimal left, BigDecimal right) {
         BigDecimal result = BigDecimal.ZERO;
 
+        // 計算処理
         switch (op) {
             case ADD:
                 result = left.add(right);
@@ -60,83 +74,107 @@ public class CalculatorModel {
     }
     
 
-    /** 数値が入力されたとき */
+    /**
+     * 数字が入力されたとき
+     * 
+     * @param ch 入力された数字
+     * @return  入力が成功したかどうか
+     */
     public boolean appendDigit(char ch) {
 
-        /**電卓の入力状態がエラーの時 */
+        // 電卓の入力状態がエラーの時
         if(!canAcceptInput()) {
             return false;
         }
 
-        /** 入力前の桁数が8桁より多いか判断 */
+        // 入力時8桁以上かどうかの判定
         if(isMaxDigit()) {
             return false;
         }
 
-        /** 0が入力されている場合 */
+        // 0が入力されている場合
         if(currentInput.toString().equals("0") 
             || currentInput.toString().equals("-0")) {
+            // 小数点以外が入力された場合
             if(ch != '.') {
-                currentInput.deleteCharAt(currentInput.length() - 1);
+                // 0が入力されている場合、0を削除し置き換える
+                currentInput.setLength(currentInput.length() - 1);
             }
         }
 
-        /** 入力途中の数値へ追加 */
+        // 入力された数字を追加
         currentInput.append(ch);
         state = InputState.INPUT_NUMBER;
         return true;
     }
 
-    /** 小数点が入力されたとき */
+    /**
+     * 小数点が入力されたとき
+     * 
+     * @return 入力が成功したかどうか
+     */
     public boolean appendDot() {
 
-        /** 電卓の状態 */
+        // 電卓の入力状態がエラーの時
         if(!canAcceptInput()) {
             return false;
         }
         
-        /** 小数点の入力条件 */
+        // 入力途中の数値が空の場合
         if(currentInput.isEmpty()) {
             return false;
         }
     
-        /** 指定の記号や小数点が入っていた場合 */
+        // 指定の記号や小数点が入っていた場合
         if(currentInput.toString().equals("-")) {
             return false;
         }else if(currentInput.toString().contains(".")) {
             return false;
         }
 
-        /** 桁数制限の確認 */
+        // 入力時8桁以上かどうかの判定
         if(isMaxDigit()) {
             return false;
         }
 
-        /**小数点の追加 */
+        // 小数点の追加
         currentInput.append('.');
         state = InputState.INPUT_NUMBER;
         return true;
 
     }
 
-    /** 演算子の入力 */
+    /**
+     * 演算子が入力されたとき
+     * 
+     * @param op 入力された演算子
+     */
     public void inputOperator(Operator op) {
+        // 電卓の入力状態がエラーの時
         if(!canAcceptInput()) {
             return;
         }
+        // 入力途中の数値が空の場合
         if(currentInput.length() == 0) {
+            // 左辺の値があり、入力状態が初期状態の場合
             if(state == InputState.READY && leftOperand != null) {
                 pendingOp = op;
-                state = InputState.INPUT_NUMBER;
-            }else if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
+                state = InputState.INPUT_OPERATOR;
+            }
+            // 演算子がマイナスの場合かつ、入力状態が初期状態の場合(または演算子入力中の場合)
+            else if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
                 currentInput.append('-');
                 state = InputState.INPUT_NUMBER;
-            }else if(state == InputState.INPUT_OPERATOR) {
+            }
+            // 演算子入力中の状態の場合
+            else if(state == InputState.INPUT_OPERATOR) {
                 pendingOp = op;
             }
             return;
         }
+        // 演算子が空の場合
         if(pendingOp == null) {
+            // 数値入力中の状態の場合
             if(state == InputState.INPUT_NUMBER) {
                 leftOperand = new BigDecimal(currentInput.toString());
                 currentInput.setLength(0);
@@ -147,18 +185,23 @@ public class CalculatorModel {
         }else {
                 leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
 
+                // 計算結果がエラーの場合
                 if(!canAcceptInput()) {
                     return;
                 }
 
+                // 計算結果がエラーじゃない場合
                 currentInput.setLength(0);
                 pendingOp = op;
                 state = InputState.INPUT_OPERATOR;
             }
     }
 
-    /** ＝：イコール の入力(計算結果) */
+    /**
+     * =が入力されたとき
+     */
     public void equalsOp() {
+        // 計算途中の数値が空の場合、または演算子が空の場合
         if(currentInput.length() == 0 ||
             pendingOp == null) {
             return;
@@ -166,10 +209,12 @@ public class CalculatorModel {
 
         leftOperand = apply(pendingOp, leftOperand, new BigDecimal(currentInput.toString()));
 
+        // 計算結果がエラーの場合
         if(!canAcceptInput()) {
             return;
         }
 
+        // 計算結果がエラーじゃない場合
         currentInput.setLength(0);
         rightOperand = null;
         pendingOp = null;
@@ -177,7 +222,10 @@ public class CalculatorModel {
     }
 
 
-    /** 全ての状態を初期動作に戻す（リセット） */
+    /**
+     * C(クリア)が入力されたとき
+     * 電卓内部状態と画面状態を初期化
+     */
     public void clearAll() {
         currentInput.setLength(0);
         this.state = InputState.READY;
@@ -185,14 +233,17 @@ public class CalculatorModel {
         this.pendingOp = null;
     }
 
-    /** 計算結果の表示 */
+    /**
+     *  電卓の画面に表示する文字列を返すメソッド
+     * @return  表示する文字列を返す
+     */
     public String getDisplayText() {
-        if(state == InputState.ERROR) {
+        if(!canAcceptInput()) {
             return "エラー";
         }else if(currentInput.length() != 0) {
             return currentInput.toString();
         }else if(leftOperand != null ) {
-            return leftOperand.toString();
+            return FormatterUtil.formatForDisplay(leftOperand, MAX_DIGITS);
         }
 
         return "0";

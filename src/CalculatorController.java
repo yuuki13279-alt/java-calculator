@@ -7,7 +7,8 @@ public class CalculatorController {
     private CalculatorModel model;
     private CalculatorFrame view;
 
-    /** モデルとフレームの初期化
+    /** 
+     * モデルとフレームの初期化
      * 
      * @param model 電卓計算モデル
      * @param view 電卓のGUI
@@ -17,7 +18,8 @@ public class CalculatorController {
         this.view = view;
     }
 
-    /** 数字キー入力時 
+    /** 
+     * 数字キー入力時 
      * 
      * @param ch 入力された数字
     */
@@ -32,7 +34,8 @@ public class CalculatorController {
         view.setDisplay(model.getDisplayText());
     }
 
-    /** 演算子入力時
+    /** 
+     * 演算子入力時
      * 
      * @param op 入力された演算子
      */
@@ -41,7 +44,8 @@ public class CalculatorController {
         view.setDisplay(model.getDisplayText());
     }
 
-    /** ＝(イコール)入力時 
+    /** 
+     * ＝(イコール)入力時 
      * 計算結果の反映
      */
     public void onEquals() {
@@ -49,7 +53,8 @@ public class CalculatorController {
         view.setDisplay(model.getDisplayText());
     }
 
-    /** C(クリア)入力時 
+    /** 
+     * C(クリア)入力時 
      * 電卓内部状態と画面状態を初期化
      */
     public void onClear() {

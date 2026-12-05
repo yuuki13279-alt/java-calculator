@@ -1,10 +1,12 @@
 import java.awt.BorderLayout;
 import java.awt.Font;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.BorderFactory;
 
 /**
  * 電卓のGUIを担当するクラス
@@ -18,53 +20,64 @@ public class CalculatorFrame extends JFrame {
     private JButton[] didiButtons = new JButton[17];
 
 
-    /** 電卓フレームの初期化 */
+    /** コンストラクタ 
+     * 電卓のGUIを構築する
+    */
     public CalculatorFrame() {
 
+        // ウィンドウのタイトルを設定
         setTitle("Calculator"); 
 
-        /** ウィンドウのサイズ */
-        setSize(300, 400); 
+        // ウィンドウのサイズを設定
+        setSize(350, 500); 
 
-        /**
-         * ウィンドウの閉じるボタンをクリックした時の動作設定
-         * EXIT_ON_CLOSE を設定すると、ウィンドウを閉じるとプログラムが終了
+        /* 
+        ウィンドウの閉じるボタンをクリックした時の動作設定
+        EXIT_ON_CLOSE を設定すると、ウィンドウを閉じるとプログラムが終了
         */
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        /** 0を表示（右寄せ） */
+        // ディスプレイの作成
         displayJLabel = new JLabel("0", JLabel.RIGHT);
 
-        /** フォントの設定 */
+        // ディスプレイのフォントを設定
         displayJLabel.setFont(new Font("Monospaced", Font.PLAIN, 32));
 
-        /** ディスプレイを上部に配置 */
+        // ディスプレイを上部に配置
         add(displayJLabel, BorderLayout.NORTH);
+        displayJLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 20));
+        displayJLabel.setPreferredSize(new Dimension(0, 90));
 
-        /** パネルの作成 */
+        // キーパッドの作成
         keypadpanel = new JPanel();
 
-        /** パネル内の配置 */
-        keypadpanel.setLayout(new GridLayout(5, 4, 4, 4)); /** 行, 列, 水平間隔, 垂直間隔 */
+        // キーパッドのレイアウトを設定(5行4列、間隔2px)
+        keypadpanel.setLayout(new GridLayout(5, 4, 2, 2)); 
 
-        /** 画面中央にパネルを配置 */
+        // 画面中央にパネルを配置
         add(keypadpanel, BorderLayout.CENTER);
 
     }
 
+    /** 
+     * ディスプレイの文字列を設定するメソッド
+     * 
+     * @param text ディスプレイに表示する文字列
+     */
     public void setDisplay(String text) {
         displayJLabel.setText(text);
     }
     
 
     /**
-     * ボタンと処理を繋ぐメソッド
+     * コントローラをバインドするメソッド
+     * @param c バインドするコントローラ
      */
     public void bindController(CalculatorController c) {
         this.controller = c;
         
-        /** ボタンに表示する文字と、並びを決める配列 */
+        // ボタンのラベルを設定
         String[] buttonLabels = {
             "7", "8", "9", "÷",
             "4", "5", "6", "×",
@@ -73,12 +86,13 @@ public class CalculatorFrame extends JFrame {
             "C"
         };
 
-        /** パネルにボタンを配置 */
+        // ボタンを作成し、キーパッドに追加する
         for(int i = 0; i < didiButtons.length; i++) {
             didiButtons[i] = new JButton(buttonLabels[i]);
             keypadpanel.add(didiButtons[i]);
+            didiButtons[i].setFont(new Font("Monospaced", Font.BOLD, 24));
 
-            /** ボタンが押されたときの処理の設定 */
+            // ボタンがクリックされたときのアクションリスナーを設定
             didiButtons[i].addActionListener(e -> {
                 String clickedButton = e.getActionCommand();
 
