@@ -1,6 +1,9 @@
 # Java Calculator
 
-Java Swing で作成した電卓アプリ（研修課題）。
+## 概要
+Java Swing で作成した電卓アプリ。
+研修課題として、画面（view）・入力の振り分け（Conroller）・計算と状態管理（Model）をクラスごとに分けて実装。
+計算には BigDecimal を使い、入力状態は InputState 列挙型で管理。
 
 ## 機能
 
