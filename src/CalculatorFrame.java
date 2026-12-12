@@ -16,8 +16,8 @@ import java.awt.event.KeyEvent;
  */
 
 public class CalculatorFrame extends JFrame {
-    private JLabel displayJLabel;
-    private JPanel keypadpanel;
+    private JLabel displayLabel;
+    private JPanel keypadPanel;
     private CalculatorController controller;
     private JButton[] didiButtons = new JButton[17];
 
@@ -41,24 +41,24 @@ public class CalculatorFrame extends JFrame {
         setLayout(new BorderLayout());
 
         // ディスプレイの作成
-        displayJLabel = new JLabel("0", JLabel.RIGHT);
+        displayLabel = new JLabel("0", JLabel.RIGHT);
 
         // ディスプレイのフォントを設定
-        displayJLabel.setFont(new Font("Monospaced", Font.PLAIN, 32));
+        displayLabel.setFont(new Font("Monospaced", Font.PLAIN, 32));
 
         // ディスプレイを上部に配置
-        add(displayJLabel, BorderLayout.NORTH);
-        displayJLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 20));
-        displayJLabel.setPreferredSize(new Dimension(0, 90));
+        add(displayLabel, BorderLayout.NORTH);
+        displayLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 20));
+        displayLabel.setPreferredSize(new Dimension(0, 90));
 
         // キーパッドの作成
-        keypadpanel = new JPanel();
+        keypadPanel = new JPanel();
 
         // キーパッドのレイアウトを設定(5行4列、間隔2px)
-        keypadpanel.setLayout(new GridLayout(5, 4, 2, 2)); 
+        keypadPanel.setLayout(new GridLayout(5, 4, 2, 2)); 
 
         // 画面中央にパネルを配置
-        add(keypadpanel, BorderLayout.CENTER);
+        add(keypadPanel, BorderLayout.CENTER);
 
         // キー入力のリスナーを追加
         addKeyListener(new KeyAdapter() {
@@ -134,7 +134,7 @@ public class CalculatorFrame extends JFrame {
      * @param text ディスプレイに表示する文字列
      */
     public void setDisplay(String text) {
-        displayJLabel.setText(text);
+        displayLabel.setText(text);
     }
     
 
@@ -157,7 +157,7 @@ public class CalculatorFrame extends JFrame {
         // ボタンを作成し、キーパッドに追加する
         for(int i = 0; i < didiButtons.length; i++) {
             didiButtons[i] = new JButton(buttonLabels[i]);
-            keypadpanel.add(didiButtons[i]);
+            keypadPanel.add(didiButtons[i]);
             didiButtons[i].setFont(new Font("Monospaced", Font.BOLD, 24));
 
             // ボタンがフォーカスを受け取らないようにする

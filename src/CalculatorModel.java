@@ -1,4 +1,6 @@
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 
 /**
  * 電卓の状態管理を行うクラス
@@ -7,7 +9,6 @@ import java.math.BigDecimal;
 
 public class CalculatorModel {
     private BigDecimal leftOperand = null;
-    private BigDecimal rightOperand = null;
     private StringBuilder currentInput = new StringBuilder();
     private ErrorHandler eh = new ErrorHandler();
     private Operator pendingOp = null;
@@ -49,21 +50,25 @@ public class CalculatorModel {
 
         // 計算処理
         switch (op) {
+            // 演算子が加算の場合
             case ADD:
-                result = left.add(right);
+                result = left.add(right, MathContext.DECIMAL64);
                 break;
 
+            // 演算子が減算の場合
             case SUB:
-                result = left.subtract(right);
+                result = left.subtract(right, MathContext.DECIMAL64);
                 break;
 
+            // 演算子が乗算の場合
             case MUL:
-                result = left.multiply(right);
+                result = left.multiply(right, MathContext.DECIMAL64);
                 break;
 
+            // 演算子が除算の場合
             case DIV:
                 try {
-                    result = left.divide(right);
+                    result = left.divide(right, 16 , RoundingMode.HALF_UP);
                 } catch (ArithmeticException e) {
                     eh.handle(e);
                     state = InputState.ERROR;
@@ -122,6 +127,12 @@ public class CalculatorModel {
         
         // 入力途中の数値が空の場合
         if(currentInput.isEmpty()) {
+            // 入力途中の数値が空の場合、かつ、左辺の値が空の場合
+            if(state == InputState.READY && leftOperand == null) {
+                currentInput.append("0.");
+                state = InputState.INPUT_NUMBER;
+                return true;
+            }
             return false;
         }
     
@@ -154,6 +165,12 @@ public class CalculatorModel {
         if(!canAcceptInput()) {
             return;
         }
+
+        // 入力途中の数値が小数点で終わっている場合
+        if(currentInput.toString().endsWith(".")) {
+            return;
+        }
+
         // 入力途中の数値が空の場合
         if(currentInput.length() == 0) {
             // 左辺の値があり、入力状態が初期状態の場合
@@ -201,6 +218,11 @@ public class CalculatorModel {
      * =が入力されたとき
      */
     public void equalsOp() {
+        // 入力途中の数値が小数点で終わっている場合
+        if(currentInput.toString().endsWith(".")) {
+            return;
+        }
+
         // 計算途中の数値が空の場合、または演算子が空の場合
         if(currentInput.length() == 0 ||
             pendingOp == null) {
@@ -216,7 +238,6 @@ public class CalculatorModel {
 
         // 計算結果がエラーじゃない場合
         currentInput.setLength(0);
-        rightOperand = null;
         pendingOp = null;
         state = InputState.READY;
     }
@@ -267,11 +288,35 @@ public class CalculatorModel {
      * @return  表示する文字列を返す
      */
     public String getDisplayText() {
+        // 電卓の入力状態がエラーの時
         if(!canAcceptInput()) {
             return "エラー";
-        }else if(currentInput.length() != 0) {
+        }
+        //演算子入力時
+        else if(pendingOp != null) {
+            String symbol = "";
+            switch (pendingOp) {
+                case ADD:
+                    symbol = "+";
+                    break;
+                case SUB:
+                    symbol = "-";
+                    break;
+                case MUL:
+                    symbol = "×";
+                    break;
+                case DIV:
+                    symbol = "÷";
+                    break;
+            }
+            return FormatterUtil.formatForDisplay(leftOperand, MAX_DIGITS) + symbol + currentInput.toString();
+        }
+        // 入力途中の数値が空じゃない場合
+        else if(currentInput.length() != 0) {
             return currentInput.toString();
-        }else if(leftOperand != null ) {
+        }
+        //左辺が空じゃない場合
+        else if(leftOperand != null ) {
             return FormatterUtil.formatForDisplay(leftOperand, MAX_DIGITS);
         }
 
