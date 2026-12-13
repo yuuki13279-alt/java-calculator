@@ -166,8 +166,9 @@ public class CalculatorModel {
             return;
         }
 
-        // 入力途中の数値が小数点で終わっている場合
-        if(currentInput.toString().endsWith(".")) {
+        // 入力途中の数値が小数点(または-)で終わっている場合
+        if(currentInput.toString().endsWith(".")
+            || currentInput.toString().endsWith("-")) {
             return;
         }
 
@@ -178,8 +179,8 @@ public class CalculatorModel {
                 pendingOp = op;
                 state = InputState.INPUT_OPERATOR;
             }
-            // 演算子がマイナスの場合かつ、入力状態が初期状態の場合(または演算子入力中の場合)
-            else if(op == Operator.SUB && (state == InputState.READY || state == InputState.INPUT_OPERATOR)) {
+            // 演算子がマイナスの場合かつ、入力状態が初期状態の場合
+            else if(op == Operator.SUB && state == InputState.READY) {
                 currentInput.append('-');
                 state = InputState.INPUT_NUMBER;
             }
@@ -218,8 +219,9 @@ public class CalculatorModel {
      * =が入力されたとき
      */
     public void equalsOp() {
-        // 入力途中の数値が小数点で終わっている場合
-        if(currentInput.toString().endsWith(".")) {
+        // 入力途中の数値が小数点(または-)で終わっている場合
+        if(currentInput.toString().endsWith(".")
+            || currentInput.toString().endsWith("-")) {
             return;
         }
 
