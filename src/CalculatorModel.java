@@ -14,6 +14,7 @@ public class CalculatorModel {
     private Operator pendingOp = null;
     private InputState state = InputState.READY;
     private static final int MAX_DIGITS = 8;
+    private String  lastExpression = null;
 
     /**
      * 電卓の入力状態がエラー状態かどうかを返すメソッド
@@ -76,6 +77,26 @@ public class CalculatorModel {
                 break;
         }
         return result;
+    }
+
+    //受け取った演算子の表示
+    private String operatorSymbol(Operator op) {
+        String symbol = "";
+            switch (op) {
+                case ADD:
+                    symbol = "+";
+                    break;
+                case SUB:
+                    symbol = "-";
+                    break;
+                case MUL:
+                    symbol = "×";
+                    break;
+                case DIV:
+                    symbol = "÷";
+                    break;
+            }
+        return symbol;
     }
     
 
@@ -254,6 +275,7 @@ public class CalculatorModel {
         this.state = InputState.READY;
         this.leftOperand = null;
         this.pendingOp = null;
+        lastExpression = null;
     }
 
     /**
@@ -296,21 +318,9 @@ public class CalculatorModel {
         }
         //演算子入力時
         else if(pendingOp != null) {
-            String symbol = "";
-            switch (pendingOp) {
-                case ADD:
-                    symbol = "+";
-                    break;
-                case SUB:
-                    symbol = "-";
-                    break;
-                case MUL:
-                    symbol = "×";
-                    break;
-                case DIV:
-                    symbol = "÷";
-                    break;
-            }
+
+            String symbol = operatorSymbol(pendingOp);
+            
             return FormatterUtil.formatForDisplay(leftOperand, MAX_DIGITS) + symbol + currentInput.toString();
         }
         // 入力途中の数値が空じゃない場合
