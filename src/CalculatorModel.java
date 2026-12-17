@@ -192,8 +192,8 @@ public class CalculatorModel {
         }
 
         //入力が0または-0の時
-        if((currentInput.toString().equals("0") 
-            || currentInput.toString().equals("-0")) && pendingOp != null) {
+        if(currentInput.toString().equals("0") 
+            || currentInput.toString().equals("-0")) {
                 return;
         }
 
