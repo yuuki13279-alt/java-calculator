@@ -14,7 +14,6 @@ public class CalculatorModel {
     private Operator pendingOp = null;
     private InputState state = InputState.READY;
     private static final int MAX_DIGITS = 8;
-    private String  lastExpression = null;
 
     /**
      * 電卓の入力状態がエラー状態かどうかを返すメソッド
@@ -113,6 +112,11 @@ public class CalculatorModel {
             return false;
         }
 
+        //計算結果出力後の状態の時
+        if(state == InputState.READY && leftOperand != null) {
+            return false;
+        }
+
         // 入力時8桁以上かどうかの判定
         if(isMaxDigit()) {
             return false;
@@ -187,6 +191,12 @@ public class CalculatorModel {
             return;
         }
 
+        //入力が0または-0の時
+        if((currentInput.toString().equals("0") 
+            || currentInput.toString().equals("-0")) && pendingOp != null) {
+                return;
+        }
+
         // 入力途中の数値が小数点(または-)で終わっている場合
         if(currentInput.toString().endsWith(".")
             || currentInput.toString().endsWith("-")) {
@@ -240,6 +250,11 @@ public class CalculatorModel {
      * =が入力されたとき
      */
     public void equalsOp() {
+        //入力が0または-0の時
+        if(currentInput.toString().equals("-0")) {
+                return;
+        }
+
         // 入力途中の数値が小数点(または-)で終わっている場合
         if(currentInput.toString().endsWith(".")
             || currentInput.toString().endsWith("-")) {
@@ -275,7 +290,6 @@ public class CalculatorModel {
         this.state = InputState.READY;
         this.leftOperand = null;
         this.pendingOp = null;
-        lastExpression = null;
     }
 
     /**

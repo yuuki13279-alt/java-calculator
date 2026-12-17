@@ -10,7 +10,6 @@ public class ErrorHandler {
      * @param e 発生した例外
      */
     public void handle(Exception e) {
-        System.err.println(e.getMessage());
-        e.printStackTrace();
+        System.err.println("0で割ることはできません。");
     }
 }
