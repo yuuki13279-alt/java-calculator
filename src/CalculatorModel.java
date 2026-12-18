@@ -127,8 +127,7 @@ public class CalculatorModel {
             || currentInput.toString().equals("-0")) {
             // 小数点以外が入力された場合
             if(ch != '.') {
-                // 0が入力されている場合、0を削除し置き換える
-                currentInput.setLength(currentInput.length() - 1);
+                return false;
             }
         }
 
